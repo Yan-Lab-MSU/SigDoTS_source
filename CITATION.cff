@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper in preferred-citation."
+title: "SigDoTS_source: code to reproduce the analyses and figures of the SigDoTS paper"
+type: software
+version: "1.0.0"            # [to set at release]
+date-released: "2026-12-01" # [to set at release]
+doi: "10.5281/zenodo.XXXXXXX" # [to add]
+repository-code: "https://github.com/Yan-Lab-MSU/SigDoTS_source"
+license: "MIT"
+authors:
+  - family-names: "Wang"
+    given-names: "H."
+  - family-names: "Cao"
+    given-names: "F."
+  - family-names: "Shen"
+    given-names: "H."
+  - family-names: "Liu"
+    given-names: "Y."
+  - family-names: "Yan"
+    given-names: "G."
+preferred-citation:
+  type: article
+  title: "Statistical significance testing for spatial domain detection in spatial transcriptomics"
+  authors:
+    - family-names: "Wang"
+      given-names: "H."
+    - family-names: "Cao"
+      given-names: "F."
+    - family-names: "Shen"
+      given-names: "H."
+    - family-names: "Liu"
+      given-names: "Y."
+    - family-names: "Yan"
+      given-names: "G."
+  journal: "bioRxiv"       # preprint; update to the journal article on publication
+  year: 2026
+  doi: "10.64898/2026.11.07.765075"

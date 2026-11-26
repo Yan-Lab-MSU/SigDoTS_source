@@ -1,0 +1,29 @@
+\documentclass{article}
+% Figure 2, version 4 (Guanao, 24 Nov 2026: runtime panel moved to the scalability supplement; "split f into K = 3 and
+% K = 5 ... and keep those three panels in one row"). Rows: a b c / d + new e / f (three domains) + g (five domains) +
+% h (delta sweep) / i-m (semisynthetic, the hand-made letters). Rows 1, 2 (d) and 4 are vector crops of the hand-made
+% fig2.pdf; e, f, g, h are redrawn (scripts 20261124_v0.2.5.2_SimTestingTrees_hctree.R and
+% 20261124_v0.2.5.2_Fig2fgh_resize_makeplot.R; square 18 x 18 mm plot panels, no f/g titles). Text stays 7 pt.
+\usepackage[paperwidth=186mm,paperheight=200mm,margin=3mm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[scaled=1]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\pagestyle{empty}
+\setlength{\parskip}{0pt}
+\newsavebox{\pbox}
+\newcommand{\pc}[2]{\sbox{\pbox}{\includegraphics[trim=#1,clip]{#2}}\raisebox{-\ht\pbox}{\usebox{\pbox}}}
+\newcommand{\pnin}[3]{\sbox{\pbox}{\includegraphics[trim=#2,clip]{#3}}\raisebox{-\ht\pbox}{\usebox{\pbox}}\kern-\wd\pbox\rlap{\raisebox{-3.7mm}{\fontsize{12}{12}\selectfont\bfseries #1}}\kern\wd\pbox}
+\newcommand{\relabel}[7]{% white box x y w h (mm, picture coords), then new letter at x, baseline
+  \put(#1,#2){\textcolor{white}{\rule{#3mm}{#4mm}}}\put(#5,#6){\rlap{\fontsize{12}{12}\selectfont\bfseries #7}}}
+\begin{document}
+\offinterlineskip\noindent
+% row 1: a b c
+\hbox to \textwidth{\pc{0mm 155.94mm 0mm 0mm}{fig2.pdf}\hfill}\par\vspace{2mm}
+% row 2: d (titles strip + maps) + new e
+\hbox to \textwidth{\vtop{\offinterlineskip\hbox{\pc{0mm 148.74mm 125.4mm 34.9mm}{fig2.pdf}}\hbox{\pc{0mm 127.14mm 124.65mm 39.7mm}{fig2.pdf}}}\hfill\pnin{e}{2.4mm 1.3mm 3.6mm 1.8mm}{PoissonALT_even_certified_trees.pdf}}\par\vspace{2mm}
+% row 3: f three domains, g five domains, h delta sweep
+\hbox to \textwidth{\pnin{f}{0.97mm 1.31mm 0.63mm 1.14mm}{PoissonALT_baseline_K3_boxplot_ari_k.pdf}\hfill\pnin{g}{0.97mm 1.39mm 0.63mm 1.14mm}{PoissonALT_baseline_K5_boxplot_ari_k.pdf}\hfill\pnin{h}{0.97mm 5.63mm 0.63mm 1.05mm}{PoissonALT_varyDelta_line_metrics_vs_delta.pdf}}\par\vspace{2mm}
+% row 4: i-m (semisynthetic), crop of fig2.pdf from y = 114 mm, hand-made letters
+\hbox to \textwidth{\pc{0mm 0mm 0mm 114mm}{fig2.pdf}\hfill}
+\end{document}

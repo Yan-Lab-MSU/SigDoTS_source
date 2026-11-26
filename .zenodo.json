@@ -1,0 +1,43 @@
+{
+  "title": "SigDoTS_source: code to reproduce the analyses and figures of \"Statistical significance testing for spatial domain detection in spatial transcriptomics\"",
+  "upload_type": "software",
+  "description": "Code behind every analysis and main figure of the SigDoTS paper: the SigDoTS code versions used (v0.2.4, v0.2.5.2 and the faster computations of R package 0.3.0), the simulation, semisynthetic and real-data analysis scripts, and the plotting and figure-assembly scripts. See README.md for the figure-to-code map. The SigDoTS R package is at https://github.com/Yan-Lab-MSU/SigDoTS.",
+  "creators": [
+    {
+      "name": "Wang, H."
+    },
+    {
+      "name": "Cao, F."
+    },
+    {
+      "name": "Shen, H."
+    },
+    {
+      "name": "Liu, Y."
+    },
+    {
+      "name": "Yan, G."
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "spatial transcriptomics",
+    "spatial domains",
+    "hypothesis testing",
+    "selective inference",
+    "R"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.64898/2026.11.07.765075",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "https://github.com/Yan-Lab-MSU/SigDoTS",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    }
+  ],
+  "notes": "Licence: MIT. Related publication: H. Wang*, F. Cao*, H. Shen, Y. Liu and G. Yan (2026), bioRxiv, https://doi.org/10.64898/2026.11.07.765075 (*equal contribution); to be updated to the journal article on publication."
+}
