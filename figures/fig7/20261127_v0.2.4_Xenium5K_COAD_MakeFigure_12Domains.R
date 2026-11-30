@@ -1,3 +1,25 @@
+# 20261127_v0.2.4_Xenium5K_COAD_MakeFigure_12Domains.R
+# 27 Nov 2026 copy of scripts/20261123_v0.2.4_Xenium5K_COAD_MakeFigure_PanelB_Reshade.R (md5 2c982c21) for the 25 Nov
+# attempt-cap rerun of nodes 22 and 23 (COAD 9 -> 12 domains; Guanao, 25 Nov: "Keep D1-D9, add D10-D12"; 27 Nov: "Yes,
+# remake now"). Changes, all for 12 domains (styling otherwise identical):
+#   - HSSC_DOMAIN_LEVELS D1-D12. Palette keeps D1-D9 and adds D10 #79402E (IsleofDogs1), D11 #E6A0C4 (GrandBudapest2),
+#     D12 #35274A (Rushmore1); each is >= 25 CIEDE2000 units from every D1-D9 colour (>= 33 from its spatial neighbours).
+#   - Domain levels are ordered by number (dom_sort) wherever the script sorted them as strings ("D10" < "D2").
+#   - DomainSpecific CODEX markers: SMA -> D11 (fold change 4.92) and IDO1 -> D10 (1.43), where they now peak; the
+#     others are unchanged (CD20 D1, Pan-CK D4/D5, CD3e D6, CD163 D8). Only this marker set is drawn for G4/G5, and G4
+#     writes the selection table Fig2_G4_CODEX_marker_selection_source.csv.
+#   - G4 x labels are staggered on three lines (guide_axis(n.dodge = 3)) so the 12 labels fit at 7 pt without touching
+#     (on two lines '10' and '12' touched); G4 is 5 mm taller.
+# Run with --rds <12-domain core> --bv-dir <12-domain BV> --fig-dir <out> --panels C,G3B,G4,G5,H.
+# ----- header of the 23 Nov copy -----
+# 20261123_v0.2.4_Xenium5K_COAD_MakeFigure_PanelB_Reshade.R
+# 23 Nov 2026 copy of scripts/20261121_v0.2.4_Xenium5K_COAD_MakeFigure_PanelC_Neutrophil.R for main panel b's candidate
+# map (Fig2_B) only. One change (Guanao, 23 Nov: "yes, re-shade"): three candidate domains get shades further from
+# their neighbours in the same colour family, so they can be told apart on the maps: 9 (T-cell family, was #012610,
+# almost black) -> #749682 = tint(#02401B, +0.45); 8 (myeloid family, was #55A7BC) -> #1E4D59 = tint(#3B9AB2, -0.50);
+# 6 (myeloid family, was #2B7183) -> #9DCDD9 = tint(#3B9AB2, +0.50). Every other colour is unchanged. Run with --panels B.
+# The Sankey/tree (..._HCtree_D7D8_reshade.R) and the merged-domain maps (..._D5toD8_v4.R) use the same three values.
+#
 # 20261121_v0.2.4_Xenium5K_COAD_MakeFigure_PanelC_Neutrophil.R
 # 21 Nov 2026 copy of scripts/20261119_v0.2.4_Xenium5K_COAD_MakeFigure.R (md5 5334d827) for main panel c (Fig2_H) only.
 # One change (Guanao, 21 Nov: add a neutrophil column to panel c): MAIN_FIG_CT_LEVELS gains "Neutrophil" after
@@ -198,9 +220,9 @@ CODEX_DOMAIN_SPECIFIC_PANELS <- list(
   list(id = "CD20", label = "CD20", markers = "CD20", domains = "D1"),
   list(id = "Pan-Cytokeratin", label = "Pan-CK", markers = "Pan-Cytokeratin", domains = c("D4", "D5")),
   list(id = "CD3e", label = "CD3e", markers = "CD3e", domains = "D6"),
-  list(id = "SMA", label = "SMA", markers = "SMA", domains = "D7"),
+  list(id = "SMA", label = "SMA", markers = "SMA", domains = "D11"),     # 27 Nov 2026: peaks in D11 (was D7)
   list(id = "CD163", label = "CD163", markers = "CD163", domains = "D8"),
-  list(id = "IDO1", label = "IDO1", markers = "IDO1", domains = "D9"))
+  list(id = "IDO1", label = "IDO1", markers = "IDO1", domains = "D10"))  # 27 Nov 2026: peaks in D10 (was D9)
 
 build_codex_protein_panels <- function(d23_marker = "CD163") {
   if (identical(d23_marker, "DomainSpecific")) return(CODEX_DOMAIN_SPECIFIC_PANELS)
@@ -353,7 +375,12 @@ strong_discrete <- function(n) {
   grDevices::colorRampPalette(pal, space = "Lab")(n)
 }
 
-HSSC_DOMAIN_LEVELS <- paste0("D", 1:9)
+HSSC_DOMAIN_LEVELS <- paste0("D", 1:12)   # 27 Nov 2026: 12 domains
+# 27 Nov 2026: order domain labels by number (sort() would put D10-D12 before D2).
+dom_sort <- function(x) {
+  x <- unique(as.character(x))
+  x[order(as.integer(base::sub("^D", "", x)))]
+}
 
 build_hssc_domain_palette <- function() {
   if (have_wes) {
@@ -369,7 +396,8 @@ build_hssc_domain_palette <- function() {
       D6 = as.character(zs[2]),
       D7 = as.character(br[4]),
       D8 = as.character(zs[1]),
-      D9 = as.character(dj[2]))
+      D9 = as.character(dj[2]),
+      D10 = "#79402E", D11 = "#E6A0C4", D12 = "#35274A")   # 27 Nov 2026
   } else {
     setNames(strong_discrete(length(HSSC_DOMAIN_LEVELS)), HSSC_DOMAIN_LEVELS)
   }
@@ -870,6 +898,11 @@ panel_B <- function(core, ct_per_cell, ct_palette) {
   bs     <- as.character(as.integer(core$cl_labels))
   pal_named <- cluster_palette_by_celltype(bs, ct_per_cell, ct_palette,
                                             shade_range = 0.50)
+  # 23 Nov 2026: re-shade candidates 9, 8 and 6 (see header); stop if the palette they replace has changed.
+  # (values read from the 19 Nov Fig2_B legend, 3-decimal precision, so allow 2/255 per channel)
+  stopifnot(max(abs(grDevices::col2rgb(unname(pal_named[c("9", "8", "6")])) -
+                    grDevices::col2rgb(c("#012610", "#55A7BC", "#2B7183")))) <= 2)
+  pal_named[c("9", "8", "6")] <- c("#749682", "#1E4D59", "#9DCDD9")
   lvl <- order_clusters_by_celltype(bs, ct_per_cell)
   pal_named <- pal_named[lvl]
   df <- data.frame(x = coords[, 1], y = -coords[, 2],
@@ -1293,7 +1326,7 @@ panel_G1 <- function() {
   long <- load_codex_marker_z_long()
   if (is.null(long))
     return(placeholder_panel("run biological_verification.R"))
-  long$domain <- factor(long$domain, levels = sort(unique(long$domain)))
+  long$domain <- factor(long$domain, levels = dom_sort(long$domain))
   long$marker <- factor(long$marker, levels = sort(unique(long$marker)))
   lim <- .symmetric_winsorized_lim(long$z, q = 0.98)
   ggplot(long, aes(x = domain, y = marker, fill = z)) +
@@ -1338,7 +1371,7 @@ panel_G2 <- function(ct_palette, ct_levels) {
   # abundant cell type (Epithelial) plots at the bottom of each bar -- this
   # matches the top-down legend order shared with Panel G3.
   comp$cell_type <- factor(comp$cell_type, levels = rev(present))
-  comp$domain    <- factor(comp$domain, levels = sort(unique(comp$domain)))
+  comp$domain    <- factor(comp$domain, levels = dom_sort(comp$domain))
   pal <- ct_palette[present]
   ggplot(comp, aes(x = domain, y = frac, fill = cell_type)) +
     geom_bar(stat = "identity", width = 0.85, colour = NA) +
@@ -1523,13 +1556,13 @@ panel_G4 <- function(d23_marker = "CD163") {
   long <- load_codex_marker_mean_long()
   if (is.null(long))
     return(placeholder_panel("run biological_verification.R"))
-  domain_levels <- sort(unique(long$domain))
+  domain_levels <- dom_sort(long$domain)
   domain_labels <- gsub("^D", "", domain_levels)
   rows <- lapply(panels, function(p) {
     mk <- p$markers
     sub <- long[long$marker == mk, , drop = FALSE]
     if (nrow(sub) == 0L) return(NULL)
-    sub <- sub[order(sub$domain), , drop = FALSE]
+    sub <- sub[order(as.integer(base::sub("^D", "", sub$domain))), , drop = FALSE]
     data.frame(
       protein_label = p$label,
       marker = mk,
@@ -1562,6 +1595,7 @@ panel_G4 <- function(d23_marker = "CD163") {
     theme(aspect.ratio = 1,
           strip.text = element_text(size = BASE_PT, lineheight = 0.9),
           panel.spacing = unit(1.5 * G45_LEGEND_SCALE, "mm")) +
+    scale_x_discrete(guide = guide_axis(n.dodge = 3)) +   # 27 Nov 2026: 12 labels at 7 pt
     labs(x = NULL, y = "fold change")
 }
 
@@ -1693,7 +1727,7 @@ panel_G6 <- function(core, hssc_palette = HSSC_DOMAIN_PALETTE) {
   if (length(present) == 0L)
     return(placeholder_panel("no cell types for Panel H"))
   long <- long[long$cell_type %in% present, , drop = FALSE]
-  domain_levels <- sort(unique(long$domain))
+  domain_levels <- dom_sort(long$domain)
   if (transposed) {
     long$cell_type <- factor(long$cell_type, levels = present)
     long$domain    <- factor(long$domain,    levels = domain_levels)
@@ -1774,7 +1808,7 @@ panel_I <- function(group_hues = GROUP_BASE_HUES) {
   if (!requireNamespace("ggtext", quietly = TRUE))
     return(placeholder_panel("install ggtext for Panel I"))
   long <- read.csv(csv, stringsAsFactors = FALSE)
-  long$domain <- factor(long$domain, levels = sort(unique(long$domain)))
+  long$domain <- factor(long$domain, levels = dom_sort(long$domain))
   group_levels <- intersect(names(CELLTYPE_GROUPS), unique(long$group))
   long <- long[long$group %in% group_levels, , drop = FALSE]
 
@@ -1861,7 +1895,7 @@ panel_I_expanded <- function(group_labels = PANEL_I_EXPANDED_DISPLAY_LABELS) {
     intersect(PANEL_I_EXPANDED_MARKERS[[g]],
               unique(long$marker[long$group == g]))
   }), use.names = FALSE)
-  domain_levels <- sort(unique(long$domain))
+  domain_levels <- dom_sort(long$domain)
   long$marker <- factor(as.character(long$marker), levels = marker_levels)
   long$domain <- factor(long$domain, levels = domain_levels)
 
@@ -2113,12 +2147,12 @@ if (want_panel("G3B"))
     "Fig2_G3b_CODEX_B_epi_domains.pdf",
     45, 50)
 if (want_panel("G4") || want_panel("G5")) {
-  for (d23_marker in c("CD163", "MPO", "DomainSpecific")) {
+  for (d23_marker in c("DomainSpecific")) {   # 27 Nov 2026: only the set used in the figure
     suffix <- switch(d23_marker, CD163 = "", MPO = "_MPO", DomainSpecific = "_DomainSpecific")
     n_fac <- length(build_codex_protein_panels(d23_marker))
     w_g45 <- if (identical(d23_marker, "DomainSpecific")) 144 else FIG_W_G45_MM
     g4_dims <- c(w_g45, .g45_row_height_mm(w_g45, ncol = n_fac,
-                                           side_margin_mm = 14, bottom_mm = 4))
+                                           side_margin_mm = 14, bottom_mm = 9))
     g5_dims <- c(w_g45, .g45_row_height_mm(w_g45, ncol = n_fac,
                                            side_margin_mm = 6, bottom_mm = 2,
                                            legend_mm = 6 * G45_LEGEND_SCALE))
@@ -2167,4 +2201,19 @@ if (want_panel("COMPLETE")) {
     complete$height_mm)
 }
 
+# 27 Nov 2026: marker-selection table for the DomainSpecific set: fold change of each CODEX marker in each domain
+# vs the mean of the other domains (the G4 statistic) and the domain where it peaks.
+if (want_panel("G4")) {
+  .long <- load_codex_marker_mean_long()
+  .sel <- do.call(rbind, lapply(split(.long, .long$marker), function(d) {
+    d <- d[order(as.integer(base::sub("^D", "", d$domain))), , drop = FALSE]
+    d$fc_vs_others <- .domain_fc_vs_others(d)
+    d$peak_domain <- d$domain[which.max(d$fc_vs_others)]
+    d
+  }))
+  .sel$in_domain_specific_set <- .sel$marker %in%
+    vapply(CODEX_DOMAIN_SPECIFIC_PANELS, function(p) p$markers, character(1))
+  write.csv(.sel, file.path(FIG_DIR, "Fig2_G4_CODEX_marker_selection_source.csv"), row.names = FALSE)
+  message("[fig2] wrote ", file.path(FIG_DIR, "Fig2_G4_CODEX_marker_selection_source.csv"))
+}
 message("[fig2] all panels written to ", FIG_DIR)

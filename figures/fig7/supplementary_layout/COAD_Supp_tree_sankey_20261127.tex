@@ -1,0 +1,22 @@
+% COAD_Supp_tree_sankey_20261127.tex
+% 27 Nov 2026: testing tree (a) and BANKSY-to-SigDoTS Sankey (b) for 12 domains, redrawn by
+% scripts/20261127_v0.2.4_Xenium5K_COAD_HCtree_12Domains.R (nodes 22, 19, 23 rejected; D10-D12 in the 12-domain map colours).
+% Same layout and sizes as ../../20261121_MergedDomains/layout/COAD_Supp_tree_sankey_20261123.tex. Panel letters 12 pt bold.
+% Build: pdflatex COAD_Supp_tree_sankey_20261127.tex
+\documentclass{article}
+\usepackage[paperwidth=186mm,paperheight=159mm,margin=3mm]{geometry}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\pagestyle{empty}
+\graphicspath{{../panels/tree_sankey/}}
+\newcommand{\letter}[3]{\node[anchor=north west, inner sep=0] at (#1mm,-#2mm) {\fontsize{12}{12}\selectfont\bfseries #3};}
+\newcommand{\panel}[4]{\node[anchor=north west, inner sep=0] at (#1mm,-#2mm) {\includegraphics[width=#3mm]{#4}};}
+\begin{document}
+\noindent\begin{tikzpicture}[x=1mm,y=1mm]
+\useasboundingbox (0,0) rectangle (180,-153);
+\letter{0}{0}{a}  \panel{0}{3.2}{90}{Fig2_D_HSSC_tree_remake}
+\letter{92}{0}{b} \panel{92}{3.2}{88}{Fig2_BC_BANKSY15_to_SigDoTS_sankey_remake}
+\end{tikzpicture}
+\end{document}

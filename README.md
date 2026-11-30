@@ -44,7 +44,7 @@ SigDoTS_source/
 │   ├── 04_dlpfc/                 Fig. 4
 │   ├── 05_liver_apap/            Fig. 5
 │   ├── 06_ovarian_visium_hd/     Fig. 6
-│   ├── 06_07_node_retest/        Figs. 6 j and 7: re-test of three deep nodes with the replicate budget
+│   ├── 06_07_node_retest/        Figs. 6 j and 7: re-test of deep nodes with the replicate budget
 │   ├── 07_coad_xenium/           Fig. 7
 │   └── 08_scalability/           Supplementary Fig. 1 a: runtime and peak memory against lattice size
 ├── figures/fig1 … fig7/          plotting and assembly scripts, one folder per main figure
@@ -61,7 +61,7 @@ The method was developed over several versions. All versions in this table imple
 | Version | Folder | Used for |
 | --- | --- | --- |
 | v0.2.4 | `sigdots_core/v0.2.4/` | DLPFC (Fig. 4), ovarian cancer Visium HD (Fig. 6), COAD Xenium ROI (Fig. 7) |
-| v0.2.4 with the v0.2.5.2 replicate budget | `analysis/06_07_node_retest/` (patches the v0.2.4 wrapper at run time; the patched wrapper is saved there as `engine_v0.2.4_wrapper_validbudget.R`) | Node D6 in Fig. 6 j; nodes 24 and 25 and their subtrees in Fig. 7 |
+| v0.2.4 with the v0.2.5.2 replicate budget | `analysis/06_07_node_retest/` (patches the v0.2.4 wrapper at run time; the patched wrapper is saved there as `engine_v0.2.4_wrapper_validbudget.R`) | Node D6 in Fig. 6 j; in Fig. 7, nodes 24 and 25 and their subtrees, then nodes 22 and 23 and their subtrees with an attempt cap of 10 × B |
 | v0.2.5.2 | `sigdots_core/v0.2.5.2/` | Simulations and semisynthetic data (Figs. 2, 3) |
 | v0.2.5.2 fast | `sigdots_core/v0.2.5.2_fast/` with `options(sigdots.fast = TRUE)` | Mouse liver (Fig. 5); whole COAD Xenium section (Supplementary Fig. 1) |
 
@@ -184,7 +184,8 @@ Figure command: `Rscript 20261120_LiverAPAP_MainFigure_makeplot.R <injury result
 | Panels | Analysis (in order) | Figure script | Version, machine |
 | --- | --- | --- | --- |
 | a–c | `A/06_ovarian_visium_hd/20260625_v0.2.4_VisiumHD_OV_00_select_ROI.R` → `..._SpatialSHC_ROI_BANKSY.R` (BANKSY K₀ = 15 on 13,690 bins; SigDoTS) | `F/fig6/20260625_v0.2.4_VisiumHD_OV_RasterizedSelectedFigures.R`, which runs the panel code of `F/fig6/20260625_v0.2.4_VisiumHD_OV_MakeFigure1.R` with rasterized point layers | v0.2.4; server |
-| d–g | `A/06_ovarian_visium_hd/..._biological_verification.R` (cell-type annotation, markers, CODEX) | `F/fig6/20260625_v0.2.4_VisiumHD_OV_MakeFigure1.R` | v0.2.4; server |
+| d, f, g | `A/06_ovarian_visium_hd/..._biological_verification.R` (cell-type annotation, markers, CODEX) | `F/fig6/20260625_v0.2.4_VisiumHD_OV_MakeFigure1.R` | v0.2.4; server |
+| e | same biological verification (27 Jun run) | `F/fig6/20261128_v0.2.3.2_VisiumHD_OV_MakeFigure1_PanelE_AbsZLegend.R --panel-i-only` (`20261128_v0.2.3.2_VisiumHD_OV_Fig6e_launch.sh`): the June panel code, sizing dots by \|z\|, with a size legend | v0.2.4 run; server |
 | h, i, k | main run and biological verification | `F/fig6/20260625_v0.2.4_VisiumHD_OV_NegativControl_MakeFigure.R` (h through the rasterized script) | v0.2.4; server |
 | j | `A/06_07_node_retest/20261119_v0.2.5.2_RealData_FloorRerun_ValidBudget.R` (`_launch.sh`) → `20261119_v0.2.5.2_FloorRerun_FigureInputs.R` | `F/fig6/20261119_v0.2.4_VisiumHD_OV_RasterizedSelectedFigures.R --nc-only` | v0.2.4 with replicate budget; server |
 
@@ -195,22 +196,32 @@ Figure command: `Rscript 20261120_LiverAPAP_MainFigure_makeplot.R <injury result
 **Analysis, run in order:**
 1. `A/07_coad_xenium/20260625_v0.2.4_Xenium5K_COAD_00_select_ROI.R`.
 2. `..._SpatialSHC_ROI_BANKSY.R`: preprocessing, BANKSY K₀ = 15 and SigDoTS (v0.2.4).
-3. `A/06_07_node_retest/...ValidBudget.R`: re-test of nodes 24 and 25 and their subtrees with the replicate budget.
-4. `20261119_v0.2.5.2_FloorRerun_FigureInputs.R`.
-5. `A/07_coad_xenium/20261119_v0.2.4_Xenium5K_COAD_biological_verification.R`: cell-type annotation, CODEX and markers.
+3. `A/06_07_node_retest/20261119_v0.2.5.2_RealData_FloorRerun_ValidBudget.R` (`_launch.sh`): re-test of nodes 24 and 25 and their subtrees with the replicate budget.
+4. `A/06_07_node_retest/20261125_v0.2.5.2_COAD_Nodes22_23_AttemptCap.R` (`_launch.sh`): re-test of nodes 22 and 23 and their subtrees with the same engine, settings and seeds, and an attempt cap of 10 × B. Nodes 22, 19 and 23 are rejected. Node 21 is not tested because one child has fewer than 100 cells.
+5. `A/06_07_node_retest/20261125_v0.2.5.2_COAD12_FigureInputs.R`: writes the result object with these decisions (12 domains) to `core_export/`.
+6. `A/07_coad_xenium/20261119_v0.2.4_Xenium5K_COAD_biological_verification.R --rds core_export/coad_xenium5k_results.rds`: cell-type annotation, CODEX and markers. This gives the numbers in the Results.
 
 Machine: server.
 
 | Panels | Figure script |
 | --- | --- |
-| a, b (right), e, f, g | `F/fig7/20261119_v0.2.4_Xenium5K_COAD_MakeFigure.R` |
-| b (left) | `F/fig7/20261123_v0.2.4_Xenium5K_COAD_MakeFigure_PanelB_Reshade.R --panels B` (`run_panels_reshade.sh`) |
-| c | `F/fig7/20261121_v0.2.4_Xenium5K_COAD_MakeFigure_PanelC_Neutrophil.R --panels H` |
-| d | `F/fig7/20261119_v0.2.4_Xenium5K_COAD_FigureI_expanded_refined.R` |
-| h | `F/fig7/20261123_v0.2.4_Xenium5K_COAD_NegativeControl_MakeFigure_D5toD8_v4.R` (`run_panels_reshade.sh`) |
-| i | `F/fig7/20260625_v0.2.4_Xenium5K_COAD_NegativeControl_MakeFigure.R` (version of September 2026) |
+| a | `F/fig7/20261119_v0.2.4_Xenium5K_COAD_MakeFigure.R --panels A` |
+| b (left) | `F/fig7/20261123_v0.2.4_Xenium5K_COAD_MakeFigure_PanelB_Reshade.R --panels B` (BANKSY candidate domains; independent of the SigDoTS decisions) |
+| b (right), c, g | `F/fig7/20261127_v0.2.4_Xenium5K_COAD_MakeFigure_12Domains.R --panels C,H,G3B` (`run_panels_12Domains.sh`) |
+| d | `F/fig7/20261127_v0.2.4_Xenium5K_COAD_FigureI_expanded_refined_12Domains.R --gene-z-only` (`run_panels_12Domains.sh`) |
+| e, f | `F/fig7/20261128_v0.2.4_Xenium5K_COAD_MakeFigure_12Domains_PanelE_v4.R --panels G4,G5` (`20261128_v0.2.5.2_COAD_PanelE_v4_launch.sh`) |
+| h, i | `F/fig7/20261127_v0.2.4_Xenium5K_COAD_NegativeControl_MakeFigure_12Domains.R` (`run_panels_12Domains.sh`) |
 
-**Assembly:** in Illustrator.
+**Supplementary figures:**
+
+| Figure | Script | Layout |
+| --- | --- | --- |
+| S19 (testing tree, Sankey) | `F/fig7/20261127_v0.2.4_Xenium5K_COAD_HCtree_12Domains.R` | `F/fig7/supplementary_layout/COAD_Supp_tree_sankey_20261127.tex` |
+| S20 (candidate domains merged into D6) | `F/fig7/20261127_v0.2.4_Xenium5K_COAD_NegativeControl_MakeFigure_12Domains.R` | `F/fig7/supplementary_layout/COAD_Supp_MergedDomains_D6_20261127.tex` |
+
+`run_panels_12Domains.sh` also draws e and f, but the paper uses the e and f drawn by the 28 Nov script.
+
+**Assembly:** in Illustrator (main figure). The supplementary figures are built with pdflatex from the layout files; panel paths are relative to the original figure folder.
 
 ### Supplementary Fig. 1 a: runtime and peak memory against lattice size
 

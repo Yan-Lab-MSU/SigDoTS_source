@@ -1,5 +1,13 @@
 #!/usr/bin/env Rscript
 # =============================================================================
+# 20261127_v0.2.4_Xenium5K_COAD_NegativeControl_MakeFigure_12Domains.R
+# 27 Nov 2026 copy of scripts/20261123_v0.2.4_Xenium5K_COAD_NegativeControl_MakeFigure_D5toD8_v4.R (md5 8cb2b946) for
+# the 25 Nov attempt-cap rerun (COAD 12 domains). The domains that merge candidate domains are now D5 = 11 + 12
+# (node 16), D6 = 7 + 9 (node 17) and D8 = 6 + 8 (node 21, not tested: candidate 6 has 52 cells, below the minimum
+# child size of 100). Changes: FOCAL_DOMAINS 5, 6, 8; D8 candidates 6 + 8; MAIN_DOMAIN_COLS adds D10-D12 (same values as
+# ..._MakeFigure_12Domains.R); the p-value box reads "not tested" when the node has no p-value. Colours, sizes and
+# everything else unchanged. Run with --rds, --core-dir, --bv-dir (12-domain inputs) and --out-dir.
+# =============================================================================
 # 20261123_v0.2.4_Xenium5K_COAD_NegativeControl_MakeFigure_D5toD8_v4.R
 # Same as ..._D5toD8_v3.R with candidates 9, 8 and 6 in the re-shaded main panel b colours (Guanao, 23 Nov: "yes,
 # re-shade"; ..._MakeFigure_PanelB_Reshade.R): 9 #012610 -> #749682, 8 #55A7BC -> #1E4D59, 6 #2B7183 -> #9DCDD9.
@@ -209,7 +217,7 @@ wes_continuous <- function(n = 100L, name = "Zissou1Continuous") {
 D5_BS_ORDER <- c(11L, 12L)
 D6_BS_ORDER <- c(7L, 9L)              # 21 Nov 2026: new D6 (node 17)
 D7_BS_ORDER <- c(1L, 2L, 13L)         # new D7 (node 22)
-D8_BS_ORDER <- c(6L, 8L, 10L)         # new D8 (node 23)
+D8_BS_ORDER <- c(6L, 8L)              # 27 Nov 2026: D8 = candidates 6 + 8 (node 21, not tested)
 REFINEMENT_SPECS <- list(
   `5` = list(
     node_id = 16L,
@@ -285,7 +293,8 @@ UNCERT_COL <- "#BDBDBD"
 # 23 Nov 2026 (v3): main-figure colours, read from the legends of the main panel b files (20261119/Fig2_C_HSSC_certified.pdf,
 # 20261119/Fig2_B_BANKSY_K15.pdf); the Sankey (Fig2_BC_BANKSY15_to_SigDoTS_sankey_remake.pdf) uses the same values.
 MAIN_DOMAIN_COLS <- c(D1 = "#FF0000", D2 = "#F2AD00", D3 = "#F98400", D4 = "#9AA57B", D5 = "#92A681",
-                      D6 = "#78B7C5", D7 = "#354823", D8 = "#3B9AB2", D9 = "#00A08A")
+                      D6 = "#78B7C5", D7 = "#354823", D8 = "#3B9AB2", D9 = "#00A08A",
+                      D10 = "#79402E", D11 = "#E6A0C4", D12 = "#35274A")   # 27 Nov 2026
 MAIN_CAND_COLS <- c(`1` = "#C27D38", `2` = "#7D4200", `3` = "#D25539", `4` = "#A092AE", `5` = "#20132E",
                     `6` = "#9DCDD9", `7` = "#02401B", `8` = "#1E4D59", `9` = "#749682", `10` = "#3B9AB2",   # v4: 6, 8, 9 re-shaded
                     `11` = "#651A09", `12` = "#E49989", `13` = "#FCC280", `14` = "#000000", `15` = "#A72B0F")
@@ -383,7 +392,7 @@ codex <- read.csv(ct_csv, stringsAsFactors = FALSE)
 CT_PER_CELL <- pb$annotation[match(core$cell_index$cell_id, pb$cell_id)]
 CT_PER_CELL[is.na(CT_PER_CELL)] <- "Unknown"
 
-FOCAL_DOMAINS <- intersect(detect_oversegmented_parents(hssc, bs), c(5L, 6L, 7L, 8L))
+FOCAL_DOMAINS <- intersect(detect_oversegmented_parents(hssc, bs), c(5L, 6L, 8L))   # 27 Nov 2026
 if (length(FOCAL_DOMAINS) == 0L)
   stop("[NC] No oversegmented (multi-child) HSSC parents found.")
 message(sprintf("[NC] oversegmented parents: %s",
@@ -639,7 +648,8 @@ save_pdf <- function(p, name, w_mm, h_mm) {
     }
     out
   }
-  pval_lab <- sprintf("p = %s\np_adj = %s", fmt_alpha(split$raw_p), fmt_alpha(split$p_adj))
+  pval_lab <- if (is.finite(split$raw_p))
+    sprintf("p = %s\np_adj = %s", fmt_alpha(split$raw_p), fmt_alpha(split$p_adj)) else "not tested"   # 27 Nov 2026
   pad_x <- 0.012 * diff(xlim)
   pad_y <- 0.012 * diff(ylim)
   pval_df <- data.frame(

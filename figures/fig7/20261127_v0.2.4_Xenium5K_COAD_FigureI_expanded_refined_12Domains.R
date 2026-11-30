@@ -1,4 +1,12 @@
 #!/usr/bin/env Rscript
+# 20261127_v0.2.4_Xenium5K_COAD_FigureI_expanded_refined_12Domains.R
+# 27 Nov 2026 copy of scripts/20261119_v0.2.4_Xenium5K_COAD_FigureI_expanded_refined.R (md5 511c597a) for the 25 Nov
+# attempt-cap rerun (COAD 12 domains). Changes: input = results/20261125_v0.2.5.2_COADFigures_12Domains/core_export,
+# output = results/20261127_v0.2.5.2_COADFigures_12Domains_Panels/figures/figure2; 12 rows in the same scheme (1-unit
+# rows, 1.5-unit gaps between groups): D1/D4/D5 | D2/D3 | D6/D8/D12 (T cell, neutrophil, macrophage) |
+# D7/D11/D10/D9 (fibroblast, fibroblast, smooth muscle, endothelial); y limits and group titles moved up 3 units and
+# the height raised 92 -> 107 mm so rows keep their spacing. The per-gene z-score is now across 12 domain means.
+# ----- header of the 19 Nov copy -----
 
 # 20261119_v0.2.4_Xenium5K_COAD_FigureI_expanded_refined.R
 # 19 Nov 2026 copy of scripts/20260626_v0.2.4_Xenium5K_COAD_FigureI_expanded_refined.R (md5 01d2ccc6, jsb1) for
@@ -35,7 +43,7 @@ if (LOGCPM_ONLY && GENE_Z_ONLY) {
 PROJECT_ROOT <- "/home/guanao/Projects/spaSigClust"
 RESULTS_ROOT <- file.path(PROJECT_ROOT, "results")
 CORE_RDS <- file.path(
-  RESULTS_ROOT, "20261119_v0.2.5.2_RealData_FloorRerun_ValidBudget", "COAD", "core_export", "coad_xenium5k_results.rds"
+  RESULTS_ROOT, "20261125_v0.2.5.2_COADFigures_12Domains", "core_export", "coad_xenium5k_results.rds"
 )
 H5AD_PATH <- file.path(
   PROJECT_ROOT,
@@ -43,7 +51,7 @@ H5AD_PATH <- file.path(
 )
 FIGURE_DIR <- file.path(
   RESULTS_ROOT,
-  "20261119_v0.2.5.2_FloorRerun_COADFigures",
+  "20261127_v0.2.5.2_COADFigures_12Domains_Panels",
   "figures", "figure2"
 )
 OUTPUT_BASE <- file.path(
@@ -69,13 +77,13 @@ dir.create(FIGURE_DIR, recursive = TRUE, showWarnings = FALSE)
 
 BASE_PT <- 7
 WIDTH_MM <- 120
-HEIGHT_MM <- 92
+HEIGHT_MM <- 107   # 27 Nov 2026: 12 rows (was 92 for 9)
 if (WIDTH_MM > 180 || HEIGHT_MM > 170) {
   stop("Nature dimensions must not exceed 180 x 170 mm.")
 }
 
 # Top-to-bottom domain order requested for the refined panel.
-DOMAIN_ORDER <- c("D1", "D4", "D5", "D2", "D3", "D6", "D8", "D7", "D9")
+DOMAIN_ORDER <- c("D1", "D4", "D5", "D2", "D3", "D6", "D8", "D12", "D7", "D11", "D10", "D9")
 
 # Final 18-gene panel; no B-cell block.
 GENE_GROUPS <- list(
@@ -114,8 +122,8 @@ core <- readRDS(CORE_RDS)
 if (length(core$hssc_cert) != nrow(core$cell_index)) {
   stop("Stored HSSC labels do not align with core$cell_index.")
 }
-if (!setequal(sort(unique(core$hssc_cert)), 1:9)) {
-  stop("Expected exactly nine certified domains.")
+if (!setequal(sort(unique(core$hssc_cert)), 1:12)) {
+  stop("Expected exactly 12 certified domains.")
 }
 
 Sys.setenv(RETICULATE_PYTHON = CELL2LOC_PY)
@@ -204,10 +212,10 @@ plot_data$row_z <- ave(
 
 # D1 is top and D7 is bottom, with visible gaps between domain chunks.
 domain_y <- c(
-  D1 = 10.5, D4 = 9.5, D5 = 8.5,
-  D2 = 7.0, D3 = 6.0,
-  D6 = 4.5, D8 = 3.5,
-  D7 = 2.0, D9 = 1.0
+  D1 = 13.5, D4 = 12.5, D5 = 11.5,
+  D2 = 10.0, D3 = 9.0,
+  D6 = 7.5, D8 = 6.5, D12 = 5.5,
+  D7 = 4.0, D11 = 3.0, D10 = 2.0, D9 = 1.0
 )
 plot_data$domain_index <- unname(domain_y[plot_data$domain])
 plot_data$gene_index <- match(plot_data$gene, GENE_ORDER)
@@ -222,7 +230,7 @@ gene_groups <- do.call(rbind, lapply(seq_along(GENE_GROUPS), function(i) {
     xmin = min(indices) - 0.5,
     xmax = max(indices) + 0.5,
     xmid = mean(indices),
-    title_y = if (i %% 2L == 1L) 11.85 else 12.85,
+    title_y = if (i %% 2L == 1L) 14.85 else 15.85,
     stringsAsFactors = FALSE
   )
 }))
@@ -232,9 +240,9 @@ vertical_separators <- data.frame(
   x = seq(2.5, length(GENE_ORDER) - 0.5, by = 2)
 )
 domain_boxes <- data.frame(
-  chunk = c("D1/D4/D5", "D2/D3", "D6/D8", "D7/D9"),
-  ymin = c(8.0, 5.5, 3.0, 0.5),
-  ymax = c(11.0, 7.5, 5.0, 2.5),
+  chunk = c("D1/D4/D5", "D2/D3", "D6/D8/D12", "D7/D11/D10/D9"),
+  ymin = c(11.0, 8.5, 5.0, 0.5),
+  ymax = c(14.0, 10.5, 8.0, 4.5),
   stringsAsFactors = FALSE
 )
 grid_vertical <- data.frame(x = seq_along(GENE_ORDER))
@@ -345,7 +353,7 @@ plot_refined <- ggplot(
   scale_y_continuous(
     breaks = unname(domain_y[DOMAIN_ORDER]),
     labels = DOMAIN_ORDER,
-    limits = c(0.35, 13.25),
+    limits = c(0.35, 16.25),
     expand = c(0, 0)
   ) +
   coord_fixed(
@@ -426,12 +434,12 @@ source_data <- list(
   gene_order = GENE_ORDER,
   domain_order_top_to_bottom = DOMAIN_ORDER,
   domain_group_separators = c(
-    "D1/D4/D5", "D2/D3", "D6/D8", "D7/D9"
+    "D1/D4/D5", "D2/D3", "D6/D8/D12", "D7/D11/D10/D9"
   ),
   selected_library_sizes = library_size,
   normalization = "log1p(10000 * raw_count / per-cell library size)",
   z_score_definition = paste(
-    "For each gene, standardize the nine certified-domain mean",
+    "For each gene, standardize the 12 certified-domain mean",
     "log1p-normalized expression values."
   ),
   percentage_definition = "100 * cells with raw count > 0 / domain cells",
@@ -476,7 +484,7 @@ if (!LOGCPM_ONLY && !GENE_Z_ONLY) {
 if (GENE_Z_ONLY) {
   gene_z_source_data <- source_data
   gene_z_source_data$scaling_axis <- paste(
-    "Per gene across the nine domains;",
+    "Per gene across the 12 domains;",
     "column-wise in the displayed domain-by-gene matrix."
   )
   ggsave(
