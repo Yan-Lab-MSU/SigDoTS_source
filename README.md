@@ -1,22 +1,18 @@
-# SigDoTS_source: code to reproduce the analyses and figures of the SigDoTS paper
+[![bioRxiv](https://img.shields.io/badge/bioRxiv-10.64898%2F2026.11.07.765075-blue)](https://doi.org/10.64898/2026.11.07.765075)
 
-This repository holds the code behind every analysis and main figure in:
+# SigDoTS source code
+
+The source code for the reproduction of results in:
 
 > H. Wang\*, F. Cao\*, H. Shen, Y. Liu and G. Yan (2026). Statistical significance testing for spatial domain detection in spatial transcriptomics. *bioRxiv*. https://doi.org/10.64898/2026.11.07.765075 (\*equal contribution)
 
-This citation will be updated to the journal article on publication.
+## Software SigDoTS
 
-SigDoTS (statistical Significance testing for Domain deTection in Spatial transcriptomics) is a hypothesis-testing framework for spatial domain detection. It tests the candidate domains of any upstream domain-detection method hierarchically, deciding which to retain and which to merge, with family-wise error control. It accounts for gene–gene covariance and spatial dependence, and computes p-values by rerunning the upstream pipeline on datasets simulated under the fitted single-domain null.
-
-| What you want | Where |
-| --- | --- |
-| Use SigDoTS on your own data | The R package: https://github.com/Yan-Lab-MSU/SigDoTS (version 0.3.0). Its tutorials at https://yan-lab-msu.github.io/SigDoTS/ cover installation and a demo on example data, with expected output and run times. |
-| Reproduce the paper | This repository. The version of record is archived on Zenodo: [DOI to add] |
+We provide an R package, [SigDoTS](https://github.com/Yan-Lab-MSU/SigDoTS), for the convenience of the community. For installation, a demo on example data and other details, check [our website](https://yan-lab-msu.github.io/SigDoTS/).
 
 Contents:
 
 - [Repository layout](#repository-layout)
-- [SigDoTS code versions used in the paper](#sigdots-code-versions-used-in-the-paper)
 - [System requirements](#system-requirements)
 - [Installation](#installation)
 - [Reproducing the figures](#reproducing-the-figures)
@@ -53,19 +49,6 @@ SigDoTS_source/
 ```
 
 Scripts keep the file names they had when they ran. Each name starts with the date of the analysis and, for most, the SigDoTS version (`YYYYMMDD_v<version>_<study>_<step>`), so the code here can be matched to the logs and results of the original runs.
-
-## SigDoTS code versions used in the paper
-
-The method was developed over several versions. All versions in this table implement the same published model: Matérn 3/2 spatial covariance with length scale set to the median distance to the fifth-nearest spatial unit, gene covariance estimated about the tested node's mean, and Monte Carlo bootstrap p-values. They differ in implementation details. Each analysis was run once, with the version below.
-
-| Version | Folder | Used for |
-| --- | --- | --- |
-| v0.2.4 | `sigdots_core/v0.2.4/` | DLPFC (Fig. 4), ovarian cancer Visium HD (Fig. 6), COAD Xenium ROI (Fig. 7) |
-| v0.2.4 with the v0.2.5.2 replicate budget | `analysis/06_07_node_retest/` (patches the v0.2.4 wrapper at run time; the patched wrapper is saved there as `engine_v0.2.4_wrapper_validbudget.R`) | Node D6 in Fig. 6 j; in Fig. 7, nodes 24 and 25 and their subtrees, then nodes 22 and 23 and their subtrees with an attempt cap of 10 × B |
-| v0.2.5.2 | `sigdots_core/v0.2.5.2/` | Simulations and semisynthetic data (Figs. 2, 3) |
-| v0.2.5.2 fast | `sigdots_core/v0.2.5.2_fast/` with `options(sigdots.fast = TRUE)` | Mouse liver (Fig. 5); whole COAD Xenium section (Supplementary Fig. 1) |
-
-**v0.2.5.2 fast** computes the same estimates and null distribution as v0.2.5.2 with fewer operations; `CHANGES.md` in that folder lists each change. For a given seed it draws different null replicates, so p-values match v0.2.5.2 in distribution, not digit for digit. The R package 0.3.0 uses these computations by default.
 
 ## System requirements
 
