@@ -6,12 +6,9 @@ The source code for the reproduction of results in:
 
 > H. Wang\*, F. Cao\*, H. Shen, Y. Liu and G. Yan (2026). Statistical significance testing for spatial domain detection in spatial transcriptomics. *bioRxiv*. https://doi.org/10.64898/2026.11.07.765075 (\*equal contribution)
 
-## Software SigDoTS
-
-We provide an R package, [SigDoTS](https://github.com/Yan-Lab-MSU/SigDoTS), for the convenience of the community. For installation, a demo on example data and other details, check [our website](https://yan-lab-msu.github.io/SigDoTS/).
-
 Contents:
 
+- [Software SigDoTS](#software-sigdots)
 - [Repository layout](#repository-layout)
 - [System requirements](#system-requirements)
 - [Installation](#installation)
@@ -19,6 +16,10 @@ Contents:
 - [Figure-to-code map (main figures)](#figure-to-code-map-main-figures)
 - [Data](#data)
 - [Licence and citation](#licence-and-citation)
+
+## Software SigDoTS
+
+We provide an R package, [SigDoTS](https://github.com/Yan-Lab-MSU/SigDoTS), for the convenience of the community. For installation, a demo on example data and other details, check [our website](https://yan-lab-msu.github.io/SigDoTS/).
 
 ## Repository layout
 
